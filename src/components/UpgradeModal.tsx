@@ -34,7 +34,7 @@ const TIER_FEATURES: Record<SubscriptionTier, { headline: string; features: stri
     emoji: '💼',
     features: [
       'Semua di BASIC +',
-      '🤖 Sport Intelligence (AI chat Groq llama-3.3)',
+      '🤖 Sport Intelligence (AI chat Groq gpt-oss-120b)',
       '📊 Performance Analytics + trend charts',
       '📝 Strategic Brief auto-generate 1x/minggu',
       '🎨 Custom Branding logo cabor',

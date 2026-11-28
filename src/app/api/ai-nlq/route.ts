@@ -73,10 +73,10 @@ async function getDataContext() {
 // Auto-rotation: Groq key1 → Groq key2 → Cerebras key1 → Cerebras key2
 async function callAI(systemPrompt: string, messages: any[]): Promise<string> {
   const providers = [
-    { url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, model: 'llama-3.3-70b-versatile' },
-    { url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY_2, model: 'llama-3.3-70b-versatile' },
-    { url: 'https://api.cerebras.ai/v1/chat/completions', key: process.env.CEREBRAS_API_KEY, model: 'llama-3.3-70b' },
-    { url: 'https://api.cerebras.ai/v1/chat/completions', key: process.env.CEREBRAS_API_KEY_2, model: 'llama-3.3-70b' },
+    { url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, model: 'openai/gpt-oss-120b' },
+    { url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY_2, model: 'openai/gpt-oss-120b' },
+    { url: 'https://api.cerebras.ai/v1/chat/completions', key: process.env.CEREBRAS_API_KEY, model: 'gpt-oss-120b' },
+    { url: 'https://api.cerebras.ai/v1/chat/completions', key: process.env.CEREBRAS_API_KEY_2, model: 'gpt-oss-120b' },
   ].filter(p => p.key)
 
   let lastErr = ''
@@ -87,7 +87,8 @@ async function callAI(systemPrompt: string, messages: any[]): Promise<string> {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` },
         body: JSON.stringify({
           model: p.model,
-          max_tokens: 2048,
+          reasoning_effort: 'low',
+          max_tokens: 3000,
           temperature: 0.3,
           messages: [{ role: 'system', content: systemPrompt }, ...messages],
         }),

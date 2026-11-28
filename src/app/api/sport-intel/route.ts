@@ -12,7 +12,7 @@ import {
 
 // ── Provider configs ────────────────────────────────────
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
-const GROQ_MODEL = 'llama-3.3-70b-versatile'  // fast & smart enough untuk Q&A
+const GROQ_MODEL = 'openai/gpt-oss-120b'  // llama-3.3-70b-versatile sudah dicabut Groq
 const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages'
 const ANTHROPIC_MODEL = 'claude-sonnet-4-6'  // for deep reasoning
 
@@ -42,7 +42,8 @@ async function callGroq(systemPrompt: string, userPrompt: string): Promise<strin
         { role: 'user',   content: userPrompt },
       ],
       temperature: 0.7,
-      max_tokens: 1500,
+      reasoning_effort: 'low',
+      max_tokens: 2500,
     }),
   })
   if (!res.ok) {

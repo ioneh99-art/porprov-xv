@@ -314,7 +314,7 @@ export default function PageSportIntelligence() {
                         : <Markdown text={m.content}/>}
                       {m.provider && (
                         <div className="text-[9px] mt-2 font-mono uppercase tracking-widest text-zinc-600">
-                          via {m.provider === 'claude' ? 'Claude Sonnet 4.5' : 'Groq llama-3.3-70b'} · {new Date(m.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+                          via {m.provider === 'claude' ? 'Claude Sonnet 4.5' : 'Groq gpt-oss-120b'} · {new Date(m.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
                         </div>
                       )}
                     </div>
@@ -428,7 +428,7 @@ export default function PageSportIntelligence() {
               <div className="rounded-2xl p-5 bg-black/20 border border-white/[0.05]">
                 <Markdown text={insights}/>
                 <div className="text-[9px] mt-4 pt-3 font-mono uppercase tracking-widest text-zinc-600 border-t border-white/[0.05]">
-                  Powered by Groq · llama-3.3-70b
+                  Powered by Groq · gpt-oss-120b
                 </div>
               </div>
             ) : (
@@ -472,7 +472,7 @@ export default function PageSportIntelligence() {
               <div className="rounded-2xl p-5 bg-black/20 border border-white/[0.05]">
                 <Markdown text={atletAnalysis}/>
                 <div className="text-[9px] mt-4 pt-3 font-mono uppercase tracking-widest text-zinc-600 border-t border-white/[0.05]">
-                  Powered by Groq · llama-3.3-70b
+                  Powered by Groq · gpt-oss-120b
                 </div>
               </div>
             ) : (

@@ -28,9 +28,10 @@ async function callGroq(messages: any[]): Promise<string> {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
         body: JSON.stringify({
-          model:       'llama-3.3-70b-versatile',
+          model:       'openai/gpt-oss-120b',
           messages,
-          max_tokens:  1000,
+          reasoning_effort: 'low',
+          max_tokens:  2000,
           temperature: 0.3,
         }),
       })

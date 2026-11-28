@@ -55,10 +55,12 @@ async function callGroq(systemPrompt: string, msgs: { role: string; content: str
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model:       'llama-3.3-70b-versatile',
+      model:       'openai/gpt-oss-120b',
       messages:    [{ role: 'system', content: systemPrompt }, ...msgs],
       temperature: 0.7,
-      max_tokens:  900,
+      // model bernalar: token nalar ikut memakan max_tokens, jadi diberi ruang lebih
+      reasoning_effort: 'low',
+      max_tokens:  2000,
     }),
   })
   if (!res.ok) {
@@ -69,7 +71,7 @@ async function callGroq(systemPrompt: string, msgs: { role: string; content: str
   return {
     text:       (data.choices?.[0]?.message?.content || '').trim(),
     tokens:     data.usage?.total_tokens || 0,
-    model_used: 'groq-llama-3.3-70b',
+    model_used: 'groq-gpt-oss-120b',
   }
 }
 

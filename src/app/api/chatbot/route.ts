@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 const GROQ_KEYS = [
-  process.env.GROQ_API_KEY_1,
+  process.env.GROQ_API_KEY ?? process.env.GROQ_API_KEY_1,
   process.env.GROQ_API_KEY_2,
   process.env.GROQ_API_KEY_3,
 ].filter(Boolean) as string[]
@@ -25,9 +25,10 @@ async function callGroq(messages: any[]): Promise<string> {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
+          model: 'openai/gpt-oss-120b',
           messages,
-          max_tokens: 512,
+          reasoning_effort: 'low',
+          max_tokens: 1500,
           temperature: 0.5,
         }),
       })
