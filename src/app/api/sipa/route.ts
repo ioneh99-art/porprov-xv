@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { checkRateLimitPengguna } from '@/lib/rate-limit'
+import { klasemenDenganLaporanKita } from '@/lib/klasemen-kita'
 
 const sb = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -166,14 +167,16 @@ async function getDBContext(kontingenId?: number | null, role?: string): Promise
     // ── 2. Klasemen medali semua kontingen ────────────────
     const klasemenRes = await sb
       .from('klasemen_medali')
-      .select('emas, perak, perunggu, total, kontingen(nama)')
+      .select('kontingen_id, emas, perak, perunggu, total, kontingen(nama)')
       .order('emas', { ascending: false })
       .order('perak', { ascending: false })
       .limit(27)
+    // Baris Kab. Bandung di tabel selalu 0 → hitung dari laporan lapangan yang disahkan.
+    const klasemenData = await klasemenDenganLaporanKita(sb, (klasemenRes.data ?? []) as any[])
 
-    if (klasemenRes.data && klasemenRes.data.length > 0) {
+    if (klasemenData.length > 0) {
       context += `KLASEMEN MEDALI PORPROV XV (27 kontingen):\n`
-      klasemenRes.data.forEach((k: any, i: number) => {
+      klasemenData.forEach((k: any, i: number) => {
         const nama = k.kontingen?.nama ?? `ID ${k.kontingen_id}`
         const flag = kontingenId && k.kontingen?.nama === DAERAH_LOKAL[kontingenId] ? ' ← KONTINGEN KITA' : ''
         context += `${i+1}. ${nama}: 🥇${k.emas} 🥈${k.perak} 🥉${k.perunggu} (total: ${k.total})${flag}\n`

@@ -4,6 +4,7 @@
 import { NextRequest } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
+import { klasemenDenganLaporanKita } from '@/lib/klasemen-kita'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -28,7 +29,7 @@ async function buildContext(): Promise<{ text: string; meta: Record<string, numb
       { count: cPending },
       { count: cUsers },
       { count: cSubs },
-      { data: klasemen },
+      { data: klasemenTabel },
       { data: atletRaw },
       { data: tesFisik },
       { data: subData },
@@ -40,7 +41,7 @@ async function buildContext(): Promise<{ text: string; meta: Record<string, numb
       sb.from('users').select('*', { count: 'exact', head: true }).eq('is_active', true),
       sb.from('subscriptions').select('*', { count: 'exact', head: true }).eq('is_active', true),
       sb.from('klasemen_medali')
-        .select('emas, perak, perunggu, total, kontingen(id, nama)')
+        .select('kontingen_id, emas, perak, perunggu, total, kontingen(id, nama)')
         .order('emas', { ascending: false })
         .order('perak', { ascending: false })
         .limit(27),
@@ -69,8 +70,9 @@ async function buildContext(): Promise<{ text: string; meta: Record<string, numb
     ctx += `• Active Users: ${cUsers ?? 0}\n`
     ctx += `• Active Subscriptions: ${cSubs ?? 0}\n\n`
 
-    // Klasemen
-    if (klasemen && klasemen.length > 0) {
+    // Klasemen — baris Kab. Bandung di tabel selalu 0, dihitung dari laporan lapangan yang disahkan.
+    const klasemen = await klasemenDenganLaporanKita(sb, (klasemenTabel ?? []) as any[])
+    if (klasemen.length > 0) {
       ctx += `🏆 KLASEMEN MEDALI LENGKAP:\n`
       klasemen.forEach((k, i) => {
         const n = (k.kontingen as any)?.nama ?? '-'

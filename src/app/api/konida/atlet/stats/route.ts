@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getServerSession } from '@/lib/guard'
+import { rekapLaporanKita } from '@/lib/klasemen-kita'
 
 const sb = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -36,12 +37,13 @@ export async function GET(req: NextRequest) {
     sb.from('atlet').select('*', {count:'exact',head:true}).eq('kontingen_id', kid).eq('status_kualifikasi','lolos'),
   ])
 
-  // Medali dari klasemen
-  const { data: medali } = await sb
+  // Medali dari klasemen; Kab. Bandung dari laporan lapangan yang disahkan (barisnya di tabel selalu 0).
+  const { data: medaliTabel } = await sb
     .from('klasemen_medali')
     .select('emas, perak, perunggu')
     .eq('kontingen_id', kid)
     .single()
+  const medali = (await rekapLaporanKita(sb, kid)) ?? medaliTabel
 
   return NextResponse.json({
     total_atlet:    total_atlet ?? 0,

@@ -3,6 +3,7 @@
 // Fetch real-time data from Supabase + format for LLM consumption
 
 import { createClient } from '@supabase/supabase-js'
+import { klasemenDenganLaporanKita, rekapLaporanKita } from './klasemen-kita'
 
 const sb = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -61,7 +62,7 @@ export async function fetchSportIntelContext(kontingenId: number = 1): Promise<S
       .select('atlet_id,kesimpulan_persen,kesimpulan_kategori,status_tes,cabor_nama')
       .eq('kontingen_id', kontingenId),
     sb.from('klasemen_medali')
-      .select('emas,perak,perunggu,total,kontingen(nama,id)')
+      .select('kontingen_id,emas,perak,perunggu,total,kontingen(nama,id)')
       .order('emas', { ascending: false })
       .order('perak', { ascending: false })
       .limit(27),
@@ -77,9 +78,13 @@ export async function fetchSportIntelContext(kontingenId: number = 1): Promise<S
 
   const atlets = atletRes.data || []
   const tesFisik = tesFisikRes.data || []
-  const klasemen = klasemenRes.data || []
+  // Baris Kab. Bandung di tabel selalu 0 → hitung dari laporan lapangan yang disahkan.
+  const [klasemen, rekapKita] = await Promise.all([
+    klasemenDenganLaporanKita(sb, (klasemenRes.data || []) as any[]),
+    rekapLaporanKita(sb, kontingenId),
+  ])
   const kontingenName = kontingenRes.data?.nama || 'Kab. Bogor'
-  const myMedali = myKlasemenRes.data || { emas: 0, perak: 0, perunggu: 0, total: 0 }
+  const myMedali = rekapKita ?? myKlasemenRes.data ?? { emas: 0, perak: 0, perunggu: 0, total: 0 }
 
   // Build atlet map
   const atletMap: Record<number, any> = {}

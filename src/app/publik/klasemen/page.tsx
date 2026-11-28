@@ -33,13 +33,11 @@ export default function KlasemenPublikPage() {
     setCabors(caborList ?? [])
 
     if (filterCabor === 'Semua') {
-      const { data } = await supabase
-        .from('klasemen_medali')
-        .select('*, kontingen(nama)')
-        .order('emas', { ascending: false })
-        .order('perak', { ascending: false })
-        .order('perunggu', { ascending: false })
-      setKlasemen(data ?? [])
+      // Lewat server: baris Kab. Bandung dihitung dari laporan lapangan yang disahkan
+      // (di tabel klasemen_medali barisnya selalu 0).
+      const r = await fetch('/api/publik/klasemen', { cache: 'no-store' }).catch(() => null)
+      const j = r && r.ok ? await r.json().catch(() => null) : null
+      setKlasemen(j?.baris ?? [])
     } else {
       const selectedCabor = caborList?.find(c => c.nama === filterCabor)
       if (!selectedCabor) return
